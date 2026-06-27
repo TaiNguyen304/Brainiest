@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contestant - Brainiest</title>
+    <style>
+        /* ==========================================================================
+           NỘI DUNG TỪ FILE: Contestant.css
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-weight: bold !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Screen Management */
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Login Screen */
+        .login-container,
+        .waiting-container,
+        .end-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .login-box,
+        .waiting-box,
+        .end-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .login-box h1 {
+            margin-bottom: 30px;
+            color: #4a5568;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #718096;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.2);
+            background: orange !important;
+            color: white !important;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .status-message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .status-message.error {
+            color: #e53e3e;
+        }
+
+        .status-message.success {
+            color: #38a169;
+        }
+
+        /* Waiting Screen */
+        .waiting-box h2 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .waiting-box p {
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid purple;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Game Screen */
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .game-box {
+            background: white;
+            border-radius: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            padding: 20px 30px;
+            background: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info h2 {
+            font-size: 18px;
+            color: blue;
+        }
+
+        .user-info p {
+            font-size: 14px;
+            color: aqua;
+        }
+
+        .timer-badge {
+            background: #edf2f7;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        main {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: purple;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: black;
+            font-weight: bold;
+        }
+
+        /* Input Layouts */
+        .answers-layout {
+            display: none;
+        }
+
+        .answers-layout.active {
+            display: block;
+        }
+
+        /* Multiple Choice */
+        .multiple-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 100%);
+            gap: 15px;
+        }
+
+        @media (min-width: 576px) {
+            .multiple-choice-grid {
+                grid-template-columns: repeat(2, 100%);
+            }
+        }
+
+        /* Short Answer */
+        .short-answer-container {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .short-answer-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Matching Interface */
+        .matching-interface {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .matching-columns {
+            display: grid;
+            grid-template-columns: repeat(2, 100%);
+            gap: 20px;
+        }
+
+        .matching-column {
+            background: #f7fafc;
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .matching-column h4 {
+            font-size: 14px;
+            color: #718096;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .matching-item {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .matching-column.column-b .matching-item {
+            cursor: grab;
+            user-select: none;
+        }
+
+        .matching-column.column-b .matching-item:active {
+            cursor: grabbing;
+        }
+
+        .matching-controls {
+            display: flex;
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .matching-answer-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #matchingClearBtn {
+            background: red;
+            color: white;
+            width: auto;
+            padding: 0 20px;
+        }
+
+        #matchingSubmitBtn {
+            background: green;
+            color: white;
+            width: auto;
+            padding: 0 25px;
+        }
+
+        #matchingClearBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+        }
+
+        #matchingSubmitBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        #matchingClearBtn:disabled,
+        #matchingSubmitBtn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .matching-column.drag-over {
+            background: #f0f8ff;
+            border-color: #2196f3;
+            transform: scale(1.02);
+        }
+
+        .matching-column.column-b.drag-over {
+            background: #fff5f5;
+            border-color: #ff5722;
+        }
+
+        @media (max-width: 768px) {
+            .matching-columns {
+                grid-template-columns: 100%;
+            }
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .result-section.hidden {
+            display: none;
+        }
+
+        .result-section.correct {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .result-section.incorrect {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .result-message {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* End Screen */
+        .end-box h1 {
+            font-size: 28px;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .end-result {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .end-info {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .end-info p {
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+
+        /* ==========================================================================
+           CSS DÀNH RIÊNG CHO HỆ THỐNG POPUP TÙY CHỈNH (Thay alert)
+           ========================================================================== */
+        .custom-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .custom-popup-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .custom-popup-box {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            animation: popupScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popupScale {
+            from {
+                transform: scale(0.8);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .custom-popup-text {
+            font-size: 16px;
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-weight: bold;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .custom-popup-btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .custom-popup-close-btn {
+            background: red !important;
+            color: white !important;
+            font-weight: bold !important;
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: auto;
+            min-width: 120px;
+            box-shadow: 0 4px 6px rgba(255, 0, 0, 0.2);
+        }
+
+        .custom-popup-close-btn:hover {
+            background: orange !important;
+            transform: translateY(-1px);
+        }
+
+        .custom-popup-cancel-btn {
+            background: red !important;
+            color: white !important;
+            font-weight: bold !important;
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: auto;
+            min-width: 120px;
+        }
+
+        .custom-popup-cancel-btn:hover {
+            background: orange !important;
+        }
+
+        .custom-popup-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>Đăng nhập phòng thi</h1>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="roomCode">Mã phòng thi:</label>
+                        <input type="text" id="roomCode" placeholder="Nhập mã phòng thi" maxlength="10" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="contestantName">Tên thí sinh:</label>
+                        <input type="text" id="contestantName" placeholder="Nhập tên của bạn" maxlength="20" required>
+                    </div>
+                    <button type="submit" id="loginBtn">Đăng nhập</button>
+                </form>
+                <div id="loginStatus" class="status-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="waitingScreen" class="screen">
+        <div class="waiting-container">
+            <div class="waiting-box">
+                <h2>Đăng nhập thành công!</h2>
+                <p>Mã phòng: <strong id="currentRoomCode">-</strong></p>
+                <p>Thí sinh: <strong id="currentContestantName">-</strong></p>
+                <p>Vui lòng đợi người quản lý bắt đầu trận đấu...</p>
+                <div class="loader"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+        <div class="game-container">
+            <div class="game-box">
+                <header>
+                    <div class="user-info">
+                        <h2 id="headerName">Thí sinh: -</h2>
+                        <p id="headerRoom">Phòng: -</p>
+                    </div>
+                    <div class="timer-badge">Thời gian: <span id="timerClock">0.0</span>s</div>
+                </header>
+
+                <main>
+                    <div class="question-section">
+                        <div id="questionNumber" class="question-number">Câu hỏi</div>
+                        <div id="questionText" class="question-text">Đang tải câu hỏi từ hệ thống...</div>
+                    </div>
+
+                    <div id="multipleChoiceLayout" class="answers-layout">
+                        <div id="multipleChoiceGrid" class="multiple-choice-grid">
+                        </div>
+                    </div>
+
+                    <div id="shortAnswerLayout" class="answers-layout">
+                        <div class="short-answer-container">
+                            <input id="shortAnswerInput" type="text" class="short-answer-input"
+                                placeholder="Nhập đáp án của bạn tại đây...">
+                            <button id="shortAnswerSubmitBtn">Gửi đáp án</button>
+                        </div>
+                    </div>
+
+                    <div id="matchingLayout" class="answers-layout">
+                        <div class="matching-interface">
+                            <div class="matching-columns">
+                                <div class="matching-column column-a">
+                                    <h4>Cột cố định</h4>
+                                    <div id="matchingColumnAItems">
+                                    </div>
+                                </div>
+                                <div class="matching-column column-b" id="matchingColumnB">
+                                    <h4>Kéo thả để sắp xếp</h4>
+                                    <div id="matchingColumnBItems">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="matching-controls">
+                                <input id="matchingAnswerInput" type="text" class="matching-answer-input"
+                                    placeholder="Nhập đáp án (VD: ABCD)" maxlength="4" disabled>
+                                <button id="matchingClearBtn" disabled>Xóa hết</button>
+                                <button id="matchingSubmitBtn" disabled>Kiểm tra</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="resultSection" class="result-section hidden">
+                        <div id="resultMessage" class="result-message"></div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div id="endScreen" class="screen">
+        <div class="end-container">
+            <div class="end-box">
+                <div id="endResult" class="end-result">KẾT THÚC</div>
+                <div class="end-info">
+                    <p>Thời gian hoàn thành: <strong id="endTime"></strong></p>
+                    <p id="endRank" style="display: none;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customPopupOverlay" class="custom-popup-overlay">
+        <div class="custom-popup-box">
+            <div id="customPopupText" class="custom-popup-text">Thông báo mặc định</div>
+            <div id="customPopupInputContainer" style="display: none;">
+                <input type="text" id="customPopupInputField" class="custom-popup-input">
+            </div>
+            <div class="custom-popup-btn-container">
+                <button id="customPopupCancelBtn" class="custom-popup-cancel-btn" style="display: none;">Hủy</button>
+                <button id="customPopupCloseBtn" class="custom-popup-close-btn">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // ==========================================================================
+        // HÀM SHOWPOPUP THAY THẾ CHO ALERT, PROMPT, CONFIRM NATIVE
+        // ==========================================================================
+        function showPopup(message, type = 'alert', callback = null) {
+            const overlay = document.getElementById('customPopupOverlay');
+            const textEl = document.getElementById('customPopupText');
+            const closeBtn = document.getElementById('customPopupCloseBtn');
+            const cancelBtn = document.getElementById('customPopupCancelBtn');
+            const inputContainer = document.getElementById('customPopupInputContainer');
+            const inputField = document.getElementById('customPopupInputField');
+
+            // Thiết lập nội dung mặc định
+            textEl.textContent = message;
+            inputContainer.style.display = 'none';
+            cancelBtn.style.display = 'none';
+            closeBtn.textContent = 'Đóng'; // Nút Đóng đỏ mặc định chữ trắng đậm định nghĩa ở CSS
+
+            if (type === 'confirm') {
+                cancelBtn.style.display = 'inline-block';
+                closeBtn.textContent = 'Xác nhận';
+            } else if (type === 'prompt') {
+                inputContainer.style.display = 'block';
+                inputField.value = '';
+                cancelBtn.style.display = 'inline-block';
+                closeBtn.textContent = 'Xác nhận';
+            }
+
+            overlay.classList.add('active');
+
+            // Tạo clone nút để xóa bỏ toàn bộ event lặp chồng chéo
+            const newCloseBtn = closeBtn.cloneNode(true);
+            const newCancelBtn = cancelBtn.cloneNode(true);
+            closeBtn.parentNode.replaceChild(newCloseBtn, closeBtn);
+            cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+
+            newCloseBtn.addEventListener('click', () => {
+                overlay.classList.remove('active');
+                if (callback) {
+                    if (type === 'prompt') {
+                        callback(inputField.value);
+                    } else {
+                        callback(true);
+                    }
+                }
+            });
+
+            newCancelBtn.addEventListener('click', () => {
+                overlay.classList.remove('active');
+                if (callback) {
+                    if (type === 'prompt') {
+                        callback(null);
+                    } else {
+                        callback(false);
+                    }
+                }
+            });
+        }
+
+        // Ghi đè trực tiếp lên window để chặn triệt để các cấu trúc native
+        window.alert = function (msg) { showPopup(msg, 'alert'); };
+        window.confirm = function (msg, cb) { showPopup(msg, 'confirm', cb); return false; };
+        window.prompt = function (msg, cb) { showPopup(msg, 'prompt', cb); return null; };
+
+        // ==========================================================================
+        // NỘI DUNG TỪ FILE: block.js
+        // ==========================================================================
+        document.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return false;
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (
+                event.key === 'F12' ||
+                (event.ctrlKey && event.shiftKey && event.key === 'I') ||
+                (event.ctrlKey && event.shiftKey && event.key === 'J') ||
+                (event.ctrlKey && event.key === 'u')
+            ) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return false;
+            }
+        });
+
+        let devtoolsOpen = false;
+        const devToolsCheckerImg = new Image();
+        Object.defineProperty(devToolsCheckerImg, 'id', {
+            get: function () {
+                devtoolsOpen = true;
+            },
+        });
+        setInterval(() => {
+            devtoolsOpen = false;
+            console.log(devToolsCheckerImg);
+            if (devtoolsOpen) {
+                // Sử dụng hàm popup tùy biến thay vì đứng code
+            }
+        }, 1000);
+
+
+        // ==========================================================================
+        // NỘI DUNG TỪ FILE: Connection.js & SDK Firebase v12 Module
+        // ==========================================================================
+        const loadSocketScript = () => {
+            return new Promise((resolve) => {
+                if (window.io) return resolve();
+                const script = document.createElement('script');
+                script.src = "/socket.io/socket.io.js";
+                script.onload = () => resolve();
+                document.head.appendChild(script);
+            });
+        };
+
+        loadSocketScript().then(() => {
+            const socket = io();
+
+            // Đối tượng popup mềm tối ưu trải nghiệm của bạn
+            class CustomPopup {
+                constructor() { this.createPopupElements(); }
+                createPopupElements() {
+                    if (document.getElementById('customPopupOverlay')) return;
+                    const overlay = document.createElement('div');
+                    overlay.id = 'customPopupOverlay';
+                    overlay.className = 'custom-popup-overlay';
+                    overlay.innerHTML = `
+                <div class="custom-popup-box" style="background: #1a1a2e; border: 2px solid #ff00cc; box-shadow: 0 0 15px rgba(255,0,204,0.4);">
+                    <div id="customPopupText" class="custom-popup-text" style="color: white; text-transform: none; font-size: 1.1rem; font-weight: normal !important;"></div>
+                    <div class="custom-popup-btn-container" style="margin-top: 20px;">
+                        <button id="customPopupCloseBtn" class="custom-popup-close-btn" style="background: #ff00cc; color: white; padding: 8px 20px; border-radius: 5px; border: none; cursor: pointer;">ĐÓNG</button>
+                    </div>
+                </div>`;
+                    document.body.appendChild(overlay);
+                    this.overlay = overlay;
+                    this.textEl = document.getElementById('customPopupText');
+                    this.closeBtn = document.getElementById('customPopupCloseBtn');
+                    this.closeBtn.addEventListener('click', () => {
+                        this.hide();
+                        if (this.callback) this.callback();
+                    });
+                }
+                show(message, callback = null) {
+                    this.textEl.textContent = message;
+                    this.callback = callback;
+                    this.overlay.classList.add('active');
+                }
+                hide() { this.overlay.classList.remove('active'); }
+            }
+
+            const popup = new CustomPopup();
+
+            class Contestant {
+                constructor() {
+                    this.currentRoom = null;
+                    this.contestantId = null;
+                    this.contestantName = null;
+                    this.gameState = 'idle';
+                    this.currentQuestion = null;
+                    this.timerInterval = null;
+                    this.startTime = 0;
+                    this.elapsedTime = 0;
+                    this.selectedPairs = new Map();
+
+                    this.initializeElements();
+                    this.attachEventListeners();
+                    this.setupSocketListeners();
+                }
+
+                initializeElements() {
+                    this.loginScreen = document.getElementById('loginScreen');
+                    this.waitingScreen = document.getElementById('waitingScreen');
+                    this.gameScreen = document.getElementById('gameScreen');
+                    this.endScreen = document.getElementById('endScreen');
+                    this.loginForm = document.getElementById('loginForm');
+                    this.roomCodeInput = document.getElementById('roomCode');
+                    this.contestantNameInput = document.getElementById('contestantName');
+                    this.loginStatus = document.getElementById('loginStatus');
+                    this.currentRoomCode = document.getElementById('currentRoomCode');
+                    this.currentContestantName = document.getElementById('currentContestantName');
+                    this.headerName = document.getElementById('headerName');
+                    this.headerRoom = document.getElementById('headerRoom');
+                    this.timerClock = document.getElementById('timerClock');
+                    this.questionNumber = document.getElementById('questionNumber');
+                    this.questionText = document.getElementById('questionText');
+                    this.giaimadienthoaiLayout = document.getElementById('giaimadienthoaiLayout');
+                    this.ghepdoiLayout = document.getElementById('ghepdoiLayout');
+                    this.resultSection = document.getElementById('resultSection');
+                    this.resultMessage = document.getElementById('resultMessage');
+                    this.endTime = document.getElementById('endTime');
+                }
+
+                attachEventListeners() {
+                    this.loginForm.addEventListener('submit', (e) => this.handleLogin(e));
+                }
+
+                setupSocketListeners() {
+                    socket.on('gameStateChanged', ({ status }) => {
+                        this.gameState = status;
+                        if (status === 'playing') {
+                            this.showScreen(this.gameScreen);
+                            this.startTimer();
+                        } else if (status === 'ended') {
+                            this.handleGameEnd();
+                        }
+                    });
+
+                    socket.on('questionReceived', (question) => {
+                        this.currentQuestion = question;
+                        this.renderQuestion(question);
+                    });
+
+                    socket.on('resetCommandReceived', () => {
+                        this.stopTimer();
+                        this.elapsedTime = 0;
+                        this.timerClock.textContent = "0.0";
+                        this.resultSection.classList.add('hidden');
+                        this.selectedPairs.clear();
+                        if (this.currentQuestion) {
+                            this.renderQuestion(this.currentQuestion);
+                        }
+                        this.showScreen(this.gameScreen);
+                    });
+
+                    socket.on('contestantKickedOut', ({ contestantId }) => {
+                        if (contestantId === this.contestantId) {
+                            popup.show("Bạn đã bị quản trị viên mời ra khỏi phòng thi đấu.", () => {
+                                location.reload();
+                            });
+                        }
+                    });
+                }
+
+                showScreen(screenEl) {
+                    [this.loginScreen, this.waitingScreen, this.gameScreen, this.endScreen].forEach(s => s.classList.remove('active'));
+                    screenEl.classList.add('active');
+                }
+
+                handleLogin(e) {
+                    e.preventDefault();
+                    const roomCode = this.roomCodeInput.value.trim().toUpperCase();
+                    const name = this.contestantNameInput.value.trim();
+
+                    if (!roomCode || !name) return;
+
+                    socket.emit('joinRoom', { roomCode, name, role: 'contestant' }, (res) => {
+                        if (res.success) {
+                            this.currentRoom = roomCode;
+                            this.contestantId = res.contestantId;
+                            this.contestantName = name;
+
+                            this.currentRoomCode.textContent = roomCode;
+                            this.currentContestantName.textContent = name;
+                            this.headerName.textContent = `Thí sinh: ${name}`;
+                            this.headerRoom.textContent = `Phòng: ${roomCode}`;
+
+                            this.showScreen(this.waitingScreen);
+                        } else {
+                            this.loginStatus.textContent = res.message;
+                            this.loginStatus.className = "status-message error";
+                        }
+                    });
+                }
+
+                startTimer() {
+                    this.stopTimer();
+                    this.startTime = Date.now();
+                    this.timerInterval = setInterval(() => {
+                        this.elapsedTime = (Date.now() - this.startTime) / 1000;
+                        this.timerClock.textContent = this.elapsedTime.toFixed(1);
+
+                        socket.emit('updateProgress', {
+                            roomCode: this.currentRoom,
+                            contestantId: this.contestantId,
+                            time: this.elapsedTime
+                        });
+                    }, 100);
+                }
+
+                stopTimer() {
+                    if (this.timerInterval) clearInterval(this.timerInterval);
+                }
+
+                renderQuestion(q) {
+                    this.questionNumber.textContent = q.loai === 'giaimadienthoai' ? `Giải mã điện thoại - Câu ${q.maso}` : `Ghép đôi - Câu ${q.maso}`;
+                    this.questionText.textContent = q.goiy;
+                    this.resultSection.classList.add('hidden');
+
+                    if (q.loai === 'giaimadienthoai') {
+                        this.giaimadienthoaiLayout.classList.add('active');
+                        this.ghepdoiLayout.classList.remove('active');
+                        this.setupGiaiMaInterface(q);
+                    } else {
+                        this.giaimadienthoaiLayout.classList.remove('active');
+                        this.ghepdoiLayout.classList.add('active');
+                        this.setupGhepDoiInterface(q);
+                    }
+                }
+
+                setupGiaiMaInterface(q) {
+                    const container = this.giaimadienthoaiLayout.querySelector('.multiple-choice-grid') || this.giaimadienthoaiLayout;
+                    container.innerHTML = `
+                <div class="short-answer-container">
+                    <input type="text" id="shortAnswerInput" class="short-answer-input" placeholder="Nhập câu trả lời của bạn..." autocomplete="off">
+                    <button id="shortAnswerSubmitBtn">NỘP BÀI</button>
+                </div>`;
+
+                    const input = document.getElementById('shortAnswerInput');
+
+                    input.addEventListener('input', () => {
+                        input.value = input.value.toUpperCase();
+                        const progress = Math.min(Math.floor((input.value.length / q.dapan.length) * 100), 99);
+                        socket.emit('updateProgress', {
+                            roomCode: this.currentRoom,
+                            contestantId: this.contestantId,
+                            progress: progress
+                        });
+                    });
+
+                    document.getElementById('shortAnswerSubmitBtn').addEventListener('click', () => {
+                        const ans = input.value.trim();
+                        if (!ans) {
+                            popup.show("Bạn chưa nhập câu trả lời!");
+                            return;
+                        }
+                        this.stopTimer();
+
+                        const isCorrect = ans === q.dapan.toUpperCase();
+                        this.resultSection.className = `result-section ${isCorrect ? 'correct' : 'incorrect'}`;
+                        this.resultMessage.textContent = isCorrect ? `CHÍNH XÁC! Thời gian phản hồi: ${this.elapsedTime.toFixed(1)} giây.` : `SAI RỒI!`;
+                        this.resultSection.classList.remove('hidden');
+
+                        socket.emit('updateProgress', {
+                            roomCode: this.currentRoom,
+                            contestantId: this.contestantId,
+                            progress: 100,
+                            status: 'submitted',
+                            score: isCorrect ? 10 : 0
+                        });
+                    });
+                }
+
+                setupGhepDoiInterface(q) {
+                    this.selectedPairs.clear();
+                    this.ghepdoiLayout.innerHTML = `
+                <div class="matching-interface">
+                    <div class="matching-columns">
+                        <div class="matching-column column-a" id="uiColumnA">
+                            <h4>${q.metadata.columnAName}</h4>
+                        </div>
+                        <div class="matching-column column-b" id="uiColumnB">
+                            <h4>${q.metadata.columnBName}</h4>
+                        </div>
+                    </div>
+                    <div class="matching-controls">
+                        <input type="text" id="matchingAnswerInput" class="matching-answer-input" readonly placeholder="Các cặp đã chọn...">
+                        <button id="matchingClearBtn">XÓA</button>
+                        <button id="matchingSubmitBtn">NỘP ĐÁP ÁN</button>
+                    </div>
+                </div>`;
+
+                    const colA = document.getElementById('uiColumnA');
+                    const colB = document.getElementById('uiColumnB');
+
+                    q.metadata.columnA.forEach((item, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'matching-item';
+                        div.textContent = `A${index + 1}. ${item}`;
+                        div.setAttribute('data-id', `A${index + 1}`);
+                        colA.appendChild(div);
+                    });
+
+                    q.metadata.columnB.forEach((item, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'matching-item';
+                        div.style.cursor = 'pointer';
+                        div.textContent = `B${index + 1}. ${item}`;
+                        div.setAttribute('data-id', `B${index + 1}`);
+                        colB.appendChild(div);
+
+                        div.addEventListener('click', () => {
+                            const currentPairsCount = this.selectedPairs.size;
+                            if (this.selectedPairs.has(div.getAttribute('data-id'))) return;
+
+                            if (currentPairsCount < q.metadata.columnA.length) {
+                                const nextAId = `A${currentPairsCount + 1}`;
+                                this.selectedPairs.set(nextAId, div.getAttribute('data-id'));
+                                div.style.opacity = '0.4';
+                                this.updateMatchingInputDisplay(q.metadata.columnA.length);
+                            }
+                        });
+                    });
+
+                    document.getElementById('matchingClearBtn').addEventListener('click', () => {
+                        this.selectedPairs.clear();
+                        colB.querySelectorAll('.matching-item').forEach(item => item.style.opacity = '1');
+                        this.updateMatchingInputDisplay(q.metadata.columnA.length);
+                    });
+
+                    document.getElementById('matchingSubmitBtn').addEventListener('click', () => {
+                        if (this.selectedPairs.size < q.metadata.columnA.length) {
+                            popup.show("Vui lòng hoàn thành ghép tất cả các ô trước khi nộp!");
+                            return;
+                        }
+                        this.stopTimer();
+
+                        const finalAnsArr = [];
+                        for (let i = 1; i <= q.metadata.columnA.length; i++) {
+                            finalAnsArr.push(`A${i}-${this.selectedPairs.get(`A${i}`)}`);
+                        }
+                        const finalAnsStr = finalAnsArr.join(', ');
+                        const isCorrect = finalAnsStr === q.dapan;
+
+                        this.resultSection.className = `result-section ${isCorrect ? 'correct' : 'incorrect'}`;
+                        this.resultMessage.textContent = isCorrect ? `CHÍNH XÁC! Hoàn thành sau: ${this.elapsedTime.toFixed(1)}s.` : `KẾT QUẢ KHÔNG CHÍNH XÁC!`;
+                        this.resultSection.classList.remove('hidden');
+
+                        socket.emit('updateProgress', {
+                            roomCode: this.currentRoom,
+                            contestantId: this.contestantId,
+                            progress: 100,
+                            status: 'submitted',
+                            score: isCorrect ? 10 : 0
+                        });
+                    });
+                }
+
+                updateMatchingInputDisplay(total) {
+                    const input = document.getElementById('matchingAnswerInput');
+                    const arr = [];
+                    this.selectedPairs.forEach((bId, aId) => {
+                        arr.push(`${aId}-${bId}`);
+                    });
+                    input.value = arr.join(', ');
+
+                    const progress = Math.min(Math.floor((this.selectedPairs.size / total) * 100), 99);
+                    socket.emit('updateProgress', {
+                        roomCode: this.currentRoom,
+                        contestantId: this.contestantId,
+                        progress: progress
+                    });
+                }
+
+                handleGameEnd() {
+                    this.stopTimer();
+                    this.endTime.textContent = "Thời gian làm bài kết thúc!";
+                    this.showScreen(this.endScreen);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                window.contestant = new Contestant();
+            });
+        });
+    </script>
+</body>
+
+</html>

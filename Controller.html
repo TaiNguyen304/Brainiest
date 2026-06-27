@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controller - Brainiest</title>
+    <style>
+        /* --- NHÚNG FILE Controller.css --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-weight: bold !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: white;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .room-section,
+        .question-section,
+        .game-controls,
+        .progress-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .room-controls,
+        .question-controls,
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: purple;
+        }
+
+        #roomCode {
+            flex: 1;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: purple;
+            color: white;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            background: orange !important;
+            color: white !important;
+        }
+
+        button:disabled {
+            background: #cbd5e0;
+            color: #718096;
+            cursor: not-allowed;
+        }
+
+        #deleteRoomBtn,
+        #endGameBtn {
+            background: red;
+            color: white;
+        }
+
+        #sendQuestionBtn {
+            background: blue;
+            color: white;
+        }
+
+        #startGameBtn {
+            background: green;
+            color: white;
+        }
+
+        #resetDataBtn {
+            background: yellow;
+            color: black;
+        }
+
+        .room-status,
+        .game-status {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .current-question-section {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .question-display {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .info-item {
+            margin-bottom: 8px;
+        }
+
+        .info-item label {
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .matching-preview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .column-a,
+        .column-b {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .column-a h4,
+        .column-b h4 {
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .column-a h4 {
+            background: blue;
+        }
+
+        .column-b h4 {
+            background: red;
+        }
+
+        .column-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .column-item {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+
+        .contestant-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .contestant-item:last-child {
+            border-bottom: none;
+        }
+
+        .contestant-name {
+            font-weight: bold;
+        }
+
+        .contestant-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Progress Section Styles */
+        .progress-table {
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1.5fr 1fr;
+            background: #edf2f7;
+            padding: 12px;
+            font-weight: bold;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-body {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1.5fr 1fr;
+            padding: 12px;
+            border-bottom: 1px solid #edf2f7;
+            align-items: center;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-badge.waiting {
+            background: red;
+            color: white;
+        }
+
+        .status-badge.doing {
+            background: blue;
+            color: white;
+        }
+
+        .status-badge.submitted {
+            background: green;
+            color: white;
+        }
+
+        .btn-kick {
+            background: red;
+            color: white;
+            border: 1px solid #fed7d7;
+            padding: 4px 8px;
+            font-size: 0.85rem;
+        }
+
+        .btn-kick:hover {
+            background: orange !important;
+            color: white;
+        }
+
+        .matching-settings {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Controller - Brainiest</h1>
+        </header>
+
+        <div class="main-content">
+            <div class="room-section">
+                <h2>Quản lý phòng thi</h2>
+                <div class="room-controls">
+                    <input type="text" id="roomCode" placeholder="Nhập mã phòng thi" maxlength="6">
+                    <button id="createRoomBtn">Tạo phòng thi</button>
+                    <button id="deleteRoomBtn" disabled>Xóa phòng</button>
+                    <div id="roomStatus" class="room-status"></div>
+                </div>
+
+                <div class="current-question-section">
+                    <h3>Câu hỏi hiện tại</h3>
+                    <div class="question-display">
+                        <div class="info-item">
+                            <label>Loại:</label>
+                            <span id="questionType">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Mã số:</label>
+                            <span id="maso">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Gợi ý:</label>
+                            <span id="goiy">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Đáp án:</label>
+                            <span id="dapan">-</span>
+                        </div>
+
+                        <div id="matchingQuestionDisplay" class="matching-preview hidden">
+                            <div class="column-a">
+                                <h4 id="columnAName">Cột A</h4>
+                                <div id="columnAItems" class="column-items"></div>
+                            </div>
+                            <div class="column-b">
+                                <h4 id="columnBName">Cột B</h4>
+                                <div id="columnBItems" class="column-items"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-controls">
+                <h2>Điều khiển trò chơi</h2>
+                <div class="question-controls">
+                    <select id="questionList">
+                        <option value="">-- Chọn câu hỏi --</option>
+                    </select>
+                    <button id="sendQuestionBtn" disabled>Gửi câu hỏi</button>
+                </div>
+                <div class="control-buttons">
+                    <button id="startGameBtn" disabled>Bắt đầu tính giờ</button>
+                    <button id="endGameBtn" disabled>Kết thúc</button>
+                    <button id="resetDataBtn" disabled>Xóa dữ liệu cũ</button>
+                </div>
+                <div id="matchingSettings" class="matching-settings hidden">
+                    <label for="matchingWinnersInput">Số người thắng phần ghép đôi:</label>
+                    <input type="number" id="matchingWinnersInput" min="1" max="4" value="1">
+                </div>
+                <div id="gameStatus" class="game-status">Chưa có phòng thi</div>
+            </div>
+
+            <div class="progress-section">
+                <h2>Tiến trình thí sinh</h2>
+                <div id="progressTable" class="progress-table">
+                    <div class="table-header">
+                        <div class="col-id">ID</div>
+                        <div class="col-progress">Tiến trình</div>
+                        <div class="col-time">Thời gian</div>
+                        <div class="col-status">Trạng thái</div>
+                        <div class="col-actions">Thao tác</div>
+                    </div>
+                    <div id="progressBody" class="table-body">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- TỰ ĐỘNG NẠP THƯ VIỆN SOCKET.IO MÀ KHÔNG CẦN SỬA FILE HTML GỐC ---
+        const loadSocketScript = () => {
+            return new Promise((resolve) => {
+                if (window.io) return resolve();
+                const script = document.createElement('script');
+                script.src = "/socket.io/socket.io.js";
+                script.onload = () => resolve();
+                document.head.appendChild(script);
+            });
+        };
+
+        loadSocketScript().then(() => {
+            const socket = io();
+
+            // Danh sách câu hỏi gốc từ file của bạn
+            const CH_GIAIMADIENTHOAI = [
+                { maso: "1", loai: "giaimadienthoai", goiy: "Từ có 7 chữ cái. Gợi ý: Một thành phố biển thuộc miền Trung Việt Nam.", dapan: "DA NANG" },
+                { maso: "2", loai: "giaimadienthoai", goiy: "Từ có 7 chữ cái. Gợi ý: Tên một loại quả có gai, mùi thơm đặc trưng, rất nổi tiếng ở Nam Bộ.", dapan: "SAU RIENG" },
+                { maso: "3", loai: "giaimadienthoai", goiy: "Từ có 8 chữ cái. Gợi ý: Hiện tượng tự nhiên khi mặt trăng che khuất mặt trời.", dapan: "NHAT THUC" },
+                { maso: "4", loai: "giaimadienthoai", goiy: "Từ có 9 chữ cái. Gợi ý: Một dụng cụ dùng để đo nhiệt độ.", dapan: "NHIET KE" }
+            ];
+
+            const CH_GHEPDOI = [
+                {
+                    maso: "1",
+                    loai: "ghepdoi",
+                    goiy: "Ghép các cặp từ đồng nghĩa hoặc có liên quan chặt chẽ với nhau.",
+                    dapan: "A1-B3, A2-B4, A3-B1, A4-B2",
+                    metadata: {
+                        columnAName: "Danh từ",
+                        columnBName: "Định nghĩa liên quan",
+                        columnA: ["Mặt Trời", "Nước", "Sắt", "Cây xanh"],
+                        columnB: ["Chất lỏng không màu", "Hợp chất kim loại phổ biến", "Ngôi sao trung tâm hệ mặt trời", "Thực vật quang hợp sinh oxy"]
+                    }
+                },
+                {
+                    maso: "2",
+                    loai: "ghepdoi",
+                    goiy: "Ghép các quốc gia với thủ đô tương ứng của chúng.",
+                    dapan: "A1-B2, A2-B4, A3-B1, A4-B3",
+                    metadata: {
+                        columnAName: "Quốc gia",
+                        columnBName: "Thủ đô",
+                        columnA: ["Việt Nam", "Nhật Bản", "Pháp", "Thái Lan"],
+                        columnB: ["Paris", "Hà Nội", "Bangkok", "Tokyo"]
+                    }
+                }
+            ];
+
+            // Tạo hàm hiển thị Popup mềm thay thế hoàn toàn Alert/Confirm
+            const showPopup = (message, title = "Thông báo", onConfirm = null) => {
+                let overlay = document.getElementById('customPopupOverlay');
+                if (!overlay) {
+                    overlay = document.createElement('div');
+                    overlay.id = 'customPopupOverlay';
+                    overlay.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.7); display: flex; align-items: center;
+                justify-content: center; z-index: 99999; opacity: 0; pointer-events: none;
+                transition: opacity 0.3s ease;
+            `;
+                    overlay.innerHTML = `
+                <div style="background: #1a1a2e; border: 2px solid #39ff14; padding: 25px; border-radius: 12px; max-width: 450px; width: 90%; text-align: center; box-shadow: 0 0 20px rgba(57,255,20,0.3); color: white;">
+                    <h3 id="popupTitle" style="color: #39ff14; margin-bottom: 15px; font-size: 1.4rem;"></h3>
+                    <p id="popupText" style="margin-bottom: 25px; font-size: 1.1rem; line-height: 1.5; text-transform: none; font-weight: normal !important;"></p>
+                    <div id="popupButtons" style="display: flex; justify-content: center; gap: 15px;"></div>
+                </div>
+            `;
+                    document.body.appendChild(overlay);
+                }
+
+                const titleEl = document.getElementById('popupTitle');
+                const textEl = document.getElementById('popupText');
+                const btnContainer = document.getElementById('popupButtons');
+
+                titleEl.textContent = title;
+                textEl.textContent = message;
+                btnContainer.innerHTML = '';
+
+                if (onConfirm) {
+                    // Trường hợp cần Xác nhận (Thay cho confirm)
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.textContent = "HỦY BỎ";
+                    cancelBtn.style.cssText = "background: #4a5568; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                    cancelBtn.onclick = () => {
+                        overlay.style.opacity = '0';
+                        overlay.style.pointerEvents = 'none';
+                    };
+
+                    const confirmBtn = document.createElement('button');
+                    confirmBtn.textContent = "XÁC NHẬN";
+                    confirmBtn.style.cssText = "background: #ff00cc; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 0 10px rgba(255,0,204,0.4);";
+                    confirmBtn.onclick = () => {
+                        overlay.style.opacity = '0';
+                        overlay.style.pointerEvents = 'none';
+                        onConfirm();
+                    };
+
+                    btnContainer.appendChild(cancelBtn);
+                    btnContainer.appendChild(confirmBtn);
+                } else {
+                    // Trường hợp thông báo thường (Thay cho alert)
+                    const closeBtn = document.createElement('button');
+                    closeBtn.textContent = "ĐỒNG Ý";
+                    closeBtn.style.cssText = "background: #39ff14; color: black; border: none; padding: 10px 25px; border-radius: 6px; cursor: pointer; font-weight: bold;";
+                    closeBtn.onclick = () => {
+                        overlay.style.opacity = '0';
+                        overlay.style.pointerEvents = 'none';
+                    };
+                    btnContainer.appendChild(closeBtn);
+                }
+
+                overlay.style.opacity = '1';
+                overlay.style.pointerEvents = 'auto';
+            };
+
+            class Controller {
+                constructor() {
+                    this.currentRoom = null;
+                    this.selectedQuestion = null;
+                    this.initializeElements();
+                    this.attachEventListeners();
+                    this.loadQuestions();
+                    this.setupSocketListeners();
+                }
+
+                initializeElements() {
+                    this.roomCodeInput = document.getElementById('roomCode');
+                    this.createRoomBtn = document.getElementById('createRoomBtn');
+                    this.deleteRoomBtn = document.getElementById('deleteRoomBtn');
+                    this.roomStatus = document.getElementById('roomStatus');
+                    this.questionList = document.getElementById('questionList');
+                    this.sendQuestionBtn = document.getElementById('sendQuestionBtn');
+                    this.startGameBtn = document.getElementById('startGameBtn');
+                    this.endGameBtn = document.getElementById('endGameBtn');
+                    this.resetDataBtn = document.getElementById('resetDataBtn');
+                    this.gameStatus = document.getElementById('gameStatus');
+                    this.progressBody = document.getElementById('progressBody');
+                    this.questionType = document.getElementById('questionType');
+                    this.maso = document.getElementById('maso');
+                    this.goiy = document.getElementById('goiy');
+                    this.dapan = document.getElementById('dapan');
+                    this.matchingQuestionDisplay = document.getElementById('matchingQuestionDisplay');
+                    this.columnAName = document.getElementById('columnAName');
+                    this.columnBName = document.getElementById('columnBName');
+                    this.columnAItems = document.getElementById('columnAItems');
+                    this.columnBItems = document.getElementById('columnBItems');
+                    this.matchingSettings = document.getElementById('matchingSettings');
+                    this.matchingWinnersInput = document.getElementById('matchingWinnersInput');
+                }
+
+                attachEventListeners() {
+                    this.createRoomBtn.addEventListener('click', () => this.handleCreateRoom());
+                    this.deleteRoomBtn.addEventListener('click', () => this.handleDeleteRoom());
+                    this.questionList.addEventListener('change', (e) => this.handleQuestionSelect(e));
+                    this.sendQuestionBtn.addEventListener('click', () => this.handleSendQuestion());
+                    this.startGameBtn.addEventListener('click', () => this.handleStartGame());
+                    this.endGameBtn.addEventListener('click', () => this.handleEndGame());
+                    this.resetDataBtn.addEventListener('click', () => this.handleResetData());
+                }
+
+                setupSocketListeners() {
+                    socket.on('roomCreated', ({ success, roomCode }) => {
+                        if (success) {
+                            this.currentRoom = roomCode;
+                            this.roomStatus.textContent = `Đang hoạt động: ${roomCode}`;
+                            this.roomStatus.style.color = "#39ff14";
+                            this.gameStatus.textContent = "Phòng trống - Đang đợi thí sinh kết nối";
+                            this.createRoomBtn.disabled = true;
+                            this.roomCodeInput.disabled = true;
+                            this.deleteRoomBtn.disabled = false;
+                            this.questionList.disabled = false;
+                            this.resetDataBtn.disabled = false;
+                            showPopup(`Phòng thi ${roomCode} đã được khởi tạo thành công trên server Render!`, "Thành công");
+                        }
+                    });
+
+                    socket.on('contestantsUpdated', (contestants) => {
+                        if (!this.currentRoom) return;
+                        this.updateProgressTable(contestants);
+                        const count = Object.keys(contestants).length;
+                        if (count > 0 && this.gameStatus.textContent.includes("Đang đợi thí sinh")) {
+                            this.gameStatus.textContent = `Có ${count} thí sinh sẵn sàng trong phòng.`;
+                        }
+                    });
+
+                    socket.on('roomDeleted', () => {
+                        showPopup("Phòng thi đã được hủy hoàn toàn khỏi hệ thống.", "Thông báo", () => {
+                            location.reload();
+                        });
+                    });
+                }
+
+                loadQuestions() {
+                    const optGiaiMa = document.createElement('optgroup');
+                    optGiaiMa.label = "1. Giải mã điện thoại";
+                    CH_GIAIMADIENTHOAI.forEach(q => {
+                        const opt = document.createElement('option');
+                        opt.value = `giaimadienthoai_${q.maso}`;
+                        opt.textContent = `Câu ${q.maso} - ${q.dapan}`;
+                        optGiaiMa.appendChild(opt);
+                    });
+                    this.questionList.appendChild(optGiaiMa);
+
+                    const optGhepDoi = document.createElement('optgroup');
+                    optGhepDoi.label = "2. Ghép đôi";
+                    CH_GHEPDOI.forEach(q => {
+                        const opt = document.createElement('option');
+                        opt.value = `ghepdoi_${q.maso}`;
+                        opt.textContent = `Câu ${q.maso} - Xem chi tiết`;
+                        optGhepDoi.appendChild(opt);
+                    });
+                    this.questionList.appendChild(optGhepDoi);
+                }
+
+                handleCreateRoom() {
+                    const code = this.roomCodeInput.value.trim().toUpperCase();
+                    if (!code || code.length < 3) {
+                        showPopup("Mã phòng thi không hợp lệ! Vui lòng nhập từ 3 ký tự trở lên.", "Cảnh báo");
+                        return;
+                    }
+                    socket.emit('createRoom', { roomCode: code });
+                }
+
+                handleDeleteRoom() {
+                    showPopup("Bạn có chắc chắn muốn kết thúc trận đấu và hủy toàn bộ dữ liệu phòng này không?", "Xác nhận hủy", () => {
+                        socket.emit('deleteRoom', { roomCode: this.currentRoom });
+                    });
+                }
+
+                handleQuestionSelect(e) {
+                    const val = e.target.value;
+                    if (!val) {
+                        this.selectedQuestion = null;
+                        this.sendQuestionBtn.disabled = true;
+                        return;
+                    }
+                    const [type, maso] = val.split('_');
+                    const pool = type === 'giaimadienthoai' ? CH_GIAIMADIENTHOAI : CH_GHEPDOI;
+                    this.selectedQuestion = pool.find(q => q.maso === maso);
+
+                    if (this.selectedQuestion) {
+                        this.questionType.textContent = this.selectedQuestion.loai === 'giaimadienthoai' ? "Giải mã điện thoại" : "Ghép đôi";
+                        this.maso.textContent = this.selectedQuestion.maso;
+                        this.goiy.textContent = this.selectedQuestion.goiy;
+                        this.dapan.textContent = this.selectedQuestion.dapan;
+
+                        if (this.selectedQuestion.loai === 'ghepdoi') {
+                            this.matchingQuestionDisplay.classList.remove('hidden');
+                            this.matchingSettings.classList.remove('hidden');
+                            this.columnAName.textContent = this.selectedQuestion.metadata.columnAName;
+                            this.columnBName.textContent = this.selectedQuestion.metadata.columnBName;
+                            this.columnAItems.innerHTML = this.selectedQuestion.metadata.columnA.map(item => `<div class="column-item">${item}</div>`).join('');
+                            this.columnBItems.innerHTML = this.selectedQuestion.metadata.columnB.map(item => `<div class="column-item">${item}</div>`).join('');
+                        } else {
+                            this.matchingQuestionDisplay.classList.add('hidden');
+                            this.matchingSettings.classList.add('hidden');
+                        }
+                        this.sendQuestionBtn.disabled = false;
+                    }
+                }
+
+                handleSendQuestion() {
+                    if (!this.currentRoom || !this.selectedQuestion) return;
+
+                    if (this.selectedQuestion.loai === 'ghepdoi') {
+                        this.selectedQuestion.maxWinners = parseInt(this.matchingWinnersInput.value) || 1;
+                    }
+
+                    socket.emit('sendQuestion', {
+                        roomCode: this.currentRoom,
+                        question: this.selectedQuestion
+                    });
+
+                    this.gameStatus.textContent = "Đã phát đề! Vui lòng ấn nút Bắt đầu tính giờ để thí sinh làm bài.";
+                    this.startGameBtn.disabled = false;
+                    this.endGameBtn.disabled = true;
+                }
+
+                handleStartGame() {
+                    socket.emit('updateGameState', { roomCode: this.currentRoom, status: 'playing' });
+                    this.gameStatus.textContent = "Thời gian làm bài thực tế đang được tính...";
+                    this.startGameBtn.disabled = true;
+                    this.endGameBtn.disabled = false;
+                }
+
+                handleEndGame() {
+                    socket.emit('updateGameState', { roomCode: this.currentRoom, status: 'ended' });
+                    this.gameStatus.textContent = "Hệ thống đóng cổng nhận bài. Thí sinh đang xem bảng điểm tổng hợp.";
+                    this.endGameBtn.disabled = true;
+                }
+
+                handleResetData() {
+                    showPopup("Hành động này sẽ làm sạch trạng thái và thời gian làm bài của toàn bộ thí sinh ở câu hiện tại. Bạn muốn tiếp tục?", "Xác nhận dọn dẹp", () => {
+                        socket.emit('resetData', { roomCode: this.currentRoom });
+                        this.gameStatus.textContent = "Đã dọn sạch dữ liệu tiến trình cũ.";
+                        this.startGameBtn.disabled = true;
+                        this.endGameBtn.disabled = true;
+                    });
+                }
+
+                updateProgressTable(contestants) {
+                    this.progressBody.innerHTML = '';
+                    const list = Object.values(contestants);
+                    if (list.length === 0) {
+                        this.progressBody.innerHTML = `<div style="text-align:center;padding:20px;color:#aaa;">Chưa có thí sinh kết nối</div>`;
+                        return;
+                    }
+
+                    list.forEach(c => {
+                        const row = document.createElement('div');
+                        row.className = 'table-row';
+
+                        let statusBadge = '';
+                        if (c.status === 'waiting') statusBadge = `<span class="status-badge waiting">Chờ đề</span>`;
+                        else if (c.status === 'doing') statusBadge = `<span class="status-badge doing">Đang làm (${c.progress}%)</span>`;
+                        else if (c.status === 'submitted') statusBadge = `<span class="status-badge submitted">Đã nộp bài</span>`;
+
+                        row.innerHTML = `
+                    <div class="col-id" style="font-size:12px;color:#718096;">${c.id}</div>
+                    <div class="col-progress">${c.name}</div>
+                    <div class="col-time">${c.time ? c.time.toFixed(1) : '0.0'}s</div>
+                    <div class="col-status">${statusBadge}</div>
+                    <div class="col-actions">
+                        <button class="btn-kick" data-id="${c.id}" data-name="${c.name}">Kích</button>
+                    </div>
+                `;
+                        this.progressBody.appendChild(row);
+                    });
+
+                    this.progressBody.querySelectorAll('.btn-kick').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const cid = e.target.getAttribute('data-id');
+                            const cname = e.target.getAttribute('data-name');
+                            showPopup(`Bạn có chắc chắn muốn truất quyền thi đấu và kích thí sinh [ ${cname} ] ra khỏi phòng?`, "Trục xuất thí sinh", () => {
+                                socket.emit('kickContestant', { roomCode: this.currentRoom, contestantId: cid });
+                            });
+                        });
+                    });
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                window.controller = new Controller();
+            });
+        });
+
+        // --- 3. NHÚNG MÃ KHÓA DEVTOOLS & CHỐNG GIẢN LẬP (Từ block.js / disableDevTools.js) ---
+        // Vô hiệu hóa chuột phải
+        document.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return false;
+        });
+
+        // Vô hiệu hóa phím F12 (mở DevTools) và các phím tắt phổ biến inspect mã nguồn
+        document.addEventListener('keydown', (event) => {
+            if (
+                event.key === 'F12' ||
+                (event.ctrlKey && event.shiftKey && event.key === 'I') ||
+                (event.ctrlKey && event.shiftKey && event.key === 'J') ||
+                (event.ctrlKey && event.key === 'u') ||
+                (event.ctrlKey && event.key === 'U')
+            ) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return false;
+            }
+        });
+
+        // Phát hiện nếu DevTools được bật bằng cách đo lường hành vi kích thước ảnh định danh
+        let devtoolsOpen = false;
+        const element = new Image();
+        Object.defineProperty(element, 'id', {
+            get: function () {
+                devtoolsOpen = true;
+            },
+        });
+
+        setInterval(() => {
+            devtoolsOpen = false;
+            console.log(element);
+            if (devtoolsOpen) {
+                // Thực thi bảo mật ngầm định khi phát hiện có can thiệp Console DevTools
+                console.clear();
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>
