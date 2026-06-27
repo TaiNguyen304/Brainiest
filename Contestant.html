@@ -610,38 +610,29 @@
                         <div id="questionText" class="question-text">Đang tải câu hỏi từ hệ thống...</div>
                     </div>
 
-                    <div id="multipleChoiceLayout" class="answers-layout">
-                        <div id="multipleChoiceGrid" class="multiple-choice-grid">
-                        </div>
+                    <!-- ĐỔI ID ĐỂ ĐỒNG BỘ VỚI JAVASCRIPT PHÍA DƯỚI -->
+                    <div id="giaimadienthoaiLayout" class="answers-layout">
+                        <div class="multiple-choice-grid"></div>
                     </div>
 
-                    <div id="shortAnswerLayout" class="answers-layout">
-                        <div class="short-answer-container">
-                            <input id="shortAnswerInput" type="text" class="short-answer-input"
-                                placeholder="Nhập đáp án của bạn tại đây...">
-                            <button id="shortAnswerSubmitBtn">Gửi đáp án</button>
-                        </div>
-                    </div>
-
-                    <div id="matchingLayout" class="answers-layout">
+                    <!-- ĐỔI ID ĐỂ ĐỒNG BỘ VỚI JAVASCRIPT PHÍA DƯỚI -->
+                    <div id="ghepdoiLayout" class="answers-layout">
                         <div class="matching-interface">
                             <div class="matching-columns">
-                                <div class="matching-column column-a">
+                                <div class="matching-column column-a" id="uiColumnA">
                                     <h4>Cột cố định</h4>
-                                    <div id="matchingColumnAItems">
-                                    </div>
+                                    <div id="matchingColumnAItems"></div>
                                 </div>
-                                <div class="matching-column column-b" id="matchingColumnB">
-                                    <h4>Kéo thả để sắp xếp</h4>
-                                    <div id="matchingColumnBItems">
-                                    </div>
+                                <div class="matching-column column-b" id="uiColumnB">
+                                    <h4>Chọn để sắp xếp</h4>
+                                    <div id="matchingColumnBItems"></div>
                                 </div>
                             </div>
                             <div class="matching-controls">
                                 <input id="matchingAnswerInput" type="text" class="matching-answer-input"
-                                    placeholder="Nhập đáp án (VD: ABCD)" maxlength="4" disabled>
-                                <button id="matchingClearBtn" disabled>Xóa hết</button>
-                                <button id="matchingSubmitBtn" disabled>Kiểm tra</button>
+                                    placeholder="Các cặp đã chọn..." readonly>
+                                <button id="matchingClearBtn">Xóa hết</button>
+                                <button id="matchingSubmitBtn">Nộp đáp án</button>
                             </div>
                         </div>
                     </div>
@@ -691,11 +682,10 @@
             const inputContainer = document.getElementById('customPopupInputContainer');
             const inputField = document.getElementById('customPopupInputField');
 
-            // Thiết lập nội dung mặc định
             textEl.textContent = message;
             inputContainer.style.display = 'none';
             cancelBtn.style.display = 'none';
-            closeBtn.textContent = 'Đóng'; // Nút Đóng đỏ mặc định chữ trắng đậm định nghĩa ở CSS
+            closeBtn.textContent = 'Đóng'; 
 
             if (type === 'confirm') {
                 cancelBtn.style.display = 'inline-block';
@@ -709,7 +699,6 @@
 
             overlay.classList.add('active');
 
-            // Tạo clone nút để xóa bỏ toàn bộ event lặp chồng chéo
             const newCloseBtn = closeBtn.cloneNode(true);
             const newCancelBtn = cancelBtn.cloneNode(true);
             closeBtn.parentNode.replaceChild(newCloseBtn, closeBtn);
@@ -738,7 +727,6 @@
             });
         }
 
-        // Ghi đè trực tiếp lên window để chặn triệt để các cấu trúc native
         window.alert = function (msg) { showPopup(msg, 'alert'); };
         window.confirm = function (msg, cb) { showPopup(msg, 'confirm', cb); return false; };
         window.prompt = function (msg, cb) { showPopup(msg, 'prompt', cb); return null; };
@@ -765,22 +753,6 @@
             }
         });
 
-        let devtoolsOpen = false;
-        const devToolsCheckerImg = new Image();
-        Object.defineProperty(devToolsCheckerImg, 'id', {
-            get: function () {
-                devtoolsOpen = true;
-            },
-        });
-        setInterval(() => {
-            devtoolsOpen = false;
-            console.log(devToolsCheckerImg);
-            if (devtoolsOpen) {
-                // Sử dụng hàm popup tùy biến thay vì đứng code
-            }
-        }, 1000);
-
-
         // ==========================================================================
         // NỘI DUNG TỪ FILE: Connection.js & SDK Firebase v12 Module
         // ==========================================================================
@@ -797,25 +769,24 @@
         loadSocketScript().then(() => {
             const socket = io();
 
-            // Đối tượng popup mềm tối ưu trải nghiệm của bạn
             class CustomPopup {
                 constructor() { this.createPopupElements(); }
                 createPopupElements() {
-                    if (document.getElementById('customPopupOverlay')) return;
+                    if (document.getElementById('customPopupOverlay_soft')) return;
                     const overlay = document.createElement('div');
-                    overlay.id = 'customPopupOverlay';
+                    overlay.id = 'customPopupOverlay_soft';
                     overlay.className = 'custom-popup-overlay';
                     overlay.innerHTML = `
                 <div class="custom-popup-box" style="background: #1a1a2e; border: 2px solid #ff00cc; box-shadow: 0 0 15px rgba(255,0,204,0.4);">
-                    <div id="customPopupText" class="custom-popup-text" style="color: white; text-transform: none; font-size: 1.1rem; font-weight: normal !important;"></div>
+                    <div id="customPopupText_soft" class="custom-popup-text" style="color: white; text-transform: none; font-size: 1.1rem; font-weight: normal !important;"></div>
                     <div class="custom-popup-btn-container" style="margin-top: 20px;">
-                        <button id="customPopupCloseBtn" class="custom-popup-close-btn" style="background: #ff00cc; color: white; padding: 8px 20px; border-radius: 5px; border: none; cursor: pointer;">ĐÓNG</button>
+                        <button id="customPopupCloseBtn_soft" class="custom-popup-close-btn" style="background: #ff00cc; color: white; padding: 8px 20px; border-radius: 5px; border: none; cursor: pointer;">ĐÓNG</button>
                     </div>
                 </div>`;
                     document.body.appendChild(overlay);
                     this.overlay = overlay;
-                    this.textEl = document.getElementById('customPopupText');
-                    this.closeBtn = document.getElementById('customPopupCloseBtn');
+                    this.textEl = document.getElementById('customPopupText_soft');
+                    this.closeBtn = document.getElementById('customPopupCloseBtn_soft');
                     this.closeBtn.addEventListener('click', () => {
                         this.hide();
                         if (this.callback) this.callback();
@@ -864,8 +835,11 @@
                     this.timerClock = document.getElementById('timerClock');
                     this.questionNumber = document.getElementById('questionNumber');
                     this.questionText = document.getElementById('questionText');
+                    
+                    // ĐÃ ĐỒNG BỘ HOÀN TOÀN TÊN ID Ở ĐÂY
                     this.giaimadienthoaiLayout = document.getElementById('giaimadienthoaiLayout');
                     this.ghepdoiLayout = document.getElementById('ghepdoiLayout');
+                    
                     this.resultSection = document.getElementById('resultSection');
                     this.resultMessage = document.getElementById('resultMessage');
                     this.endTime = document.getElementById('endTime');
@@ -979,8 +953,7 @@
                 }
 
                 setupGiaiMaInterface(q) {
-                    const container = this.giaimadienthoaiLayout.querySelector('.multiple-choice-grid') || this.giaimadienthoaiLayout;
-                    container.innerHTML = `
+                    this.giaimadienthoaiLayout.innerHTML = `
                 <div class="short-answer-container">
                     <input type="text" id="shortAnswerInput" class="short-answer-input" placeholder="Nhập câu trả lời của bạn..." autocomplete="off">
                     <button id="shortAnswerSubmitBtn">NỘP BÀI</button>
